@@ -1,6 +1,6 @@
-import { mod, termInstant } from './astronomy.js?v=dbfe8a73270d';
-import { STEMS, BRANCHES, SOLAR_TERMS, ELEMENTS } from './glossary.js?v=dbfe8a73270d';
-export * from './glossary.js?v=dbfe8a73270d';
+import { mod, termInstant } from './astronomy.js?v=ea943a31c552';
+import { STEMS, BRANCHES, SOLAR_TERMS, ELEMENTS } from './glossary.js?v=ea943a31c552';
+export * from './glossary.js?v=ea943a31c552';
 const cache = new Map();
 function rawTerms(year) {
     let rows = cache.get(year);

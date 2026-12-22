@@ -1,8 +1,8 @@
 # Chinese Solar Calendar
 
-[**Try Qilin Quest**](https://qilinquest.com/) · [Interactive Demo](https://th0t3p.github.io/chinese-solar-calendar/) · [简体中文](README.zh-CN.md) · [MIT](LICENSE)
+[**Try Qilin Quest**](https://qilinquest.com/) · [Interactive Demo](https://th0t3p.github.io/chinese-solar-calendar/?lang=en) · [简体中文](README.zh-CN.md) · [MIT](LICENSE)
 
-![Chinese Solar Calendar interactive demo](assets/demo-preview.png)
+![Chinese Solar Calendar interactive demo](assets/demo-preview-en.png)
 
 A dependency-free TypeScript library for the 24 solar terms, GanZhi year/month/day pillars, the Chinese zodiac and five-element symbol counts. Learn BaZi, I Ching and Chinese wisdom interactively with [Qilin Quest](https://qilinquest.com/).
 

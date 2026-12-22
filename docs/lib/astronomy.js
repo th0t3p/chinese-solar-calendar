@@ -1,5 +1,5 @@
-import earth from './vendor/earth.js?v=dbfe8a73270d';
-import nutationTerms from './vendor/nutation.js?v=dbfe8a73270d';
+import earth from './vendor/earth.js?v=ea943a31c552';
+import nutationTerms from './vendor/nutation.js?v=ea943a31c552';
 const RAD = Math.PI / 180;
 export const mod = (n, d) => ((n % d) + d) % d;
 const poly = (x, ...c) => c.reduceRight((v, a) => v * x + a, 0);

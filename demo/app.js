@@ -1,18 +1,17 @@
 import {calculate,todayInputs,PRESETS} from './model.js';
+import {getYearSolarTerms} from './lib/index.js';
 import {renderResults} from './view.js';
+import {UI} from './content.js';
 const form=document.querySelector('#calendar-form'),date=document.querySelector('#date'),time=document.querySelector('#time'),results=document.querySelector('#results'),status=document.querySelector('#status'),error=document.querySelector('#error');
-let sequence=0;
-function selectPreset(){for(const b of document.querySelectorAll('[data-preset]')){const p=PRESETS[b.dataset.preset];b.setAttribute('aria-pressed',String(Boolean(p&&date.value===p.date&&time.value===p.time)));}}
-async function update(){const token=++sequence;error.hidden=true;selectPreset();
- if(!form.checkValidity()){results.hidden=true;status.hidden=true;error.textContent='Enter a date from 1900 to 2100 and a valid time.';error.hidden=false;return;}
- status.hidden=false;results.setAttribute('aria-busy','true');
- await new Promise(requestAnimationFrame);
- if(token!==sequence)return;
- try{const m=calculate(date.value,time.value);results.innerHTML=renderResults(m);results.hidden=false;}
- catch(e){results.hidden=true;error.textContent='Enter a valid Gregorian date between 1900 and 2100.';error.hidden=false;}
- finally{if(token===sequence){status.hidden=true;results.setAttribute('aria-busy','false');}}
-}
-form.addEventListener('submit',e=>{e.preventDefault();update();});
-form.addEventListener('input',update);form.addEventListener('change',update);
-for(const b of document.querySelectorAll('[data-preset]')) b.addEventListener('click',()=>{const p=b.dataset.preset==='today'?todayInputs():PRESETS[b.dataset.preset];date.value=p.date;time.value=p.time;update();});
-selectPreset();
+let saved;try{saved=localStorage.getItem('calendar-language');}catch{}
+const requested=new URL(location.href).searchParams.get('lang');
+let lang=['en','zh'].includes(requested)?requested:saved==='zh'?'zh':'en',sequence=0,viewMonth=date.value.slice(0,7),exactInstant=null;
+function translate(){const t=UI[lang];document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t.title+' | Qilin Quest';for(const el of document.querySelectorAll('[data-text]'))el.textContent=t[el.dataset.text];document.querySelector('h1').textContent=t.title;document.querySelector('.brand').setAttribute('aria-label',t.title);date.setAttribute('aria-label',t.date);time.setAttribute('aria-label',t.time);document.querySelector('#zone').textContent=lang==='zh'?'东八区':'UTC+8';for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));document.querySelector('.language').setAttribute('aria-label',lang==='zh'?'语言':'Language');document.querySelector('.presets').setAttribute('aria-label',lang==='zh'?'选择日期':'Choose a date');}
+function selectPreset(){for(const b of document.querySelectorAll('[data-preset]')){const p=PRESETS[b.dataset.preset];b.setAttribute('aria-pressed',String(Boolean(!exactInstant&&p&&date.value===p.date&&time.value===p.time)));}}
+async function update(){const token=++sequence;error.hidden=true;selectPreset();if(!form.checkValidity()){results.hidden=true;status.hidden=true;error.textContent=UI[lang].error;error.hidden=false;return;}status.hidden=false;results.setAttribute('aria-busy','true');await new Promise(requestAnimationFrame);if(token!==sequence)return;try{const m=calculate(date.value,time.value,exactInstant);results.innerHTML=renderResults(m,lang,viewMonth);for(const img of results.querySelectorAll("img")){const ready=()=>{img.closest("figure").querySelector(".art-loading").hidden=true;};if(img.complete&&img.naturalWidth)ready();else img.addEventListener("load",ready,{once:true});}results.hidden=false;}catch{results.hidden=true;error.textContent=UI[lang].error;error.hidden=false;}finally{if(token===sequence){status.hidden=true;results.setAttribute('aria-busy','false');}}}
+function edit(){exactInstant=null;viewMonth=date.value.slice(0,7);update();}
+form.addEventListener('submit',e=>{e.preventDefault();edit();});form.addEventListener('input',edit);form.addEventListener('change',edit);
+for(const b of document.querySelectorAll('[data-preset]'))b.addEventListener('click',()=>{const p=b.dataset.preset==='today'?todayInputs():PRESETS[b.dataset.preset];date.value=p.date;time.value=p.time;edit();});
+for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('calendar-language',lang);}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);translate();update();});
+results.addEventListener('click',e=>{const target=e.target.closest('button');if(!target)return;if(target.dataset.term){const term=getYearSolarTerms(Number(date.value.slice(0,4))).find(v=>v.pinyin===target.dataset.term);exactInstant=term.instant;const p=todayInputs(new Date(exactInstant));date.value=p.date;time.value=p.time;viewMonth=p.date.slice(0,7);update();}else if(target.dataset.date){date.value=target.dataset.date;edit();}else if(target.dataset.month){const [y,m]=viewMonth.split('-').map(Number),next=new Date(Date.UTC(y,m-1+Number(target.dataset.month),1));if(next.getUTCFullYear()<1900||next.getUTCFullYear()>2100)return;viewMonth=next.toISOString().slice(0,7);update();}});
+translate();update();

@@ -1,8 +1,8 @@
-# Chinese Solar Calendar
+# 二十四节气历
 
-[**Try Qilin Quest**](https://qilinquest.com/) · [Interactive Demo](https://th0t3p.github.io/chinese-solar-calendar/) · [English](README.md) · [MIT](LICENSE)
+[**体验 Qilin Quest**](https://qilinquest.com/) · [在线演示](https://th0t3p.github.io/chinese-solar-calendar/?lang=zh) · [English](README.md) · [MIT](LICENSE)
 
-![Chinese Solar Calendar interactive demo](assets/demo-preview.png)
+![二十四节气历中文交互演示](assets/demo-preview-zh.png)
 
 零运行时依赖的 TypeScript 历法库，可计算二十四节气、年月日干支、生肖，以及六个可见干支字的五行占比。想互动学习八字、易经和中国传统文化，可以试试 [Qilin Quest](https://qilinquest.com/)。
 
